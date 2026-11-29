@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+// 회원가입, 인증, 토큰 갱신 및 로그아웃 로직을 담당하는 서비스
 public class AuthService {
 
     private final MemberRepository memberRepository;
@@ -28,6 +29,7 @@ public class AuthService {
     private final JwtProvider jwtProvider;
 
     @Transactional
+    // 회원가입 요청을 검증하고 신규 회원을 등록
     public SignUpResponse signUp(SignUpRequest request) {
         String username = normalizeId(request.id());
 
@@ -42,6 +44,7 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
+    // 로그인 정보를 확인하고 인증 결과와 Refresh Token을 생성
     public SignInResult signIn(SignInRequest request) {
         String username = normalizeId(request.id());
 
@@ -56,6 +59,7 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
+    // Refresh Token을 검증하고 토큰을 갱신
     public RefreshResult refresh(String refreshToken) {
         if (refreshToken == null || !jwtProvider.validateToken(refreshToken)) {
             throw new BusinessException(ErrorCode.REFRESH_TOKEN_INVALID);
@@ -74,6 +78,7 @@ public class AuthService {
         return new RefreshResult(newAccessToken, newRefreshToken);
     }
 
+    // Refresh Token을 폐기해 로그아웃 처리
     public void signOut(String refreshToken) {
         if (refreshToken == null || !jwtProvider.validateToken(refreshToken)) {
             return;
@@ -82,6 +87,7 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
+    // 회원 식별자로 현재 사용자 정보를 조회
     public MeResponse getMe(Long memberId) {
         Member member = memberRepository.findById(memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
@@ -89,6 +95,7 @@ public class AuthService {
         return new MeResponse(UserResponse.from(member));
     }
 
+    // Refresh Token을 생성하고 저장소에 등록
     private String issueRefreshToken(Long memberId) {
         String refreshToken = jwtProvider.createRefreshToken(memberId);
         refreshTokenRepository.save(
@@ -99,13 +106,16 @@ public class AuthService {
         return refreshToken;
     }
 
+    // 회원 식별자로 사용할 문자열을 정규화
     private String normalizeId(String id) {
         return id == null ? null : id.trim().toLowerCase();
     }
 
+// 회원가입, 인증, 토큰 갱신 및 로그아웃 로직을 담당하는 서비스
     public record SignInResult(SignInResponse response, String refreshToken) {
     }
 
+// 회원가입, 인증, 토큰 갱신 및 로그아웃 로직을 담당하는 서비스
     public record RefreshResult(String accessToken, String refreshToken) {
     }
 }

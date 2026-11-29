@@ -16,12 +16,14 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 @RequiredArgsConstructor
+// 인증은 되었지만 권한이 부족한 요청의 응답을 처리하는 클래스
 public class CustomAccessDeniedHandler implements AccessDeniedHandler {
 
     private final ObjectMapper objectMapper;
 
     // 인가가 되지 않음
     @Override
+    // 인가 실패에 대한 HTTP 403 응답을 JSON 형식으로 작성
     public void handle(
             HttpServletRequest request,
             HttpServletResponse response,

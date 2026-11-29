@@ -23,6 +23,7 @@ import java.util.Collections;
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
+// Spring Security의 인증 및 인가 필터 체인을 설정하는 클래스
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -30,6 +31,7 @@ public class SecurityConfig {
     private final CustomAuthenticationEntryPoint customAuthenticationEntryPoint;
 
     @Bean
+    // 인증 및 인가 규칙과 JWT 필터를 포함한 SecurityFilterChain을 구성
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -72,11 +74,13 @@ public class SecurityConfig {
     }
 
     @Bean
+    // 비밀번호 해시에 사용할 BCrypt 인코더를 생성
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
+    // Spring Security의 AuthenticationManager를 반환
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }

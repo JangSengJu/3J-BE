@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 @Getter
+// 엔티티에서 공통으로 사용하는 생성 및 수정 시각 정보를 관리하는 부모 엔티티
 public abstract class BaseEntity {
 
     @CreatedDate

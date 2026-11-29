@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "members")
+// 회원의 계정 정보와 권한을 저장하는 엔티티
 public class Member extends BaseEntity {
 
     @Id
@@ -33,6 +34,7 @@ public class Member extends BaseEntity {
         this.role = role;
     }
 
+    // 회원 생성에 필요한 기본 정보를 설정해 회원 엔티티를 생성
     public static Member create(String username, String password, Role role) {
         return new Member(username, password, role);
     }

@@ -19,6 +19,7 @@ import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
+// 예산 조회 및 저장, 입력 데이터 정규화 로직을 담당하는 서비스
 public class BudgetService {
 
     private static final int MAX_RESOURCES = 200;
@@ -38,6 +39,7 @@ public class BudgetService {
     private final BudgetRepository budgetRepository;
 
     @Transactional(readOnly = true)
+    // 회원 식별자로 예산 정보를 조회
     public BudgetDto getBudget(Long memberId) {
         return budgetRepository.findByMemberId(memberId)
                 .map(this::toDto)
@@ -45,6 +47,7 @@ public class BudgetService {
     }
 
     @Transactional
+    // 요청 데이터를 정규화한 뒤 회원의 예산 정보를 저장
     public BudgetDto saveBudget(Long memberId, BudgetDto request) {
         Budget budget = budgetRepository.findByMemberId(memberId)
                 .orElseGet(() -> Budget.create(memberId));
@@ -57,9 +60,11 @@ public class BudgetService {
         budget.update(limit, purpose, resources, notes);
         budgetRepository.save(budget);
 
+        // 예산 엔티티를 DTO로 변환
         return toDto(budget);
     }
 
+    // 자원 목록의 항목을 검증하고 엔티티 목록으로 변환
     private List<BudgetResource> normalizeResources(List<ResourceDto> resources) {
         if (resources == null) {
             return List.of();
@@ -87,17 +92,24 @@ public class BudgetService {
             normalized.add(BudgetResource.of(
                     id,
                     name,
+                    // 값이 null인 경우 지정한 기본값을 반환
                     defaultIfNull(normalizeText(resource.type(), MAX_TEXT), "기타"),
+                    // 자원 단위 문자열을 정규화
                     normalizeUnit(resource.unit()),
+                    // 자원 비용 값을 검증하고 정규화
                     normalizeCost(resource.cost()),
+                    // 값이 null인 경우 지정한 기본값을 반환
                     defaultIfNull(normalizeText(resource.usage(), MAX_TEXT), "미상"),
+                    // 값이 null인 경우 지정한 기본값을 반환
                     defaultIfNull(normalizeText(resource.need(), MAX_TEXT), "미상"),
+                    // 값이 null인 경우 지정한 기본값을 반환
                     defaultIfNull(normalizeText(resource.meta(), MAX_META), "")
             ));
         }
         return normalized;
     }
 
+    // 예산 메모 정보를 정규화
     private Map<String, String> normalizeNotes(Map<String, String> notes) {
         Map<String, String> normalized = new LinkedHashMap<>();
         if (notes == null) {
@@ -118,6 +130,7 @@ public class BudgetService {
         return normalized;
     }
 
+    // 예산 한도 값을 검증하고 기본값을 적용
     private int normalizeLimit(Integer limit, int fallback) {
         if (limit == null || limit <= 0) {
             return fallback;
@@ -125,6 +138,7 @@ public class BudgetService {
         return limit;
     }
 
+    // 자원 단위 문자열을 정규화
     private String normalizeUnit(String unit) {
         String normalized = normalizeText(unit, 40);
         if (normalized == null || !UNITS.contains(normalized)) {
@@ -133,6 +147,7 @@ public class BudgetService {
         return normalized;
     }
 
+    // 자원 비용 값을 검증하고 정규화
     private BigDecimal normalizeCost(BigDecimal cost) {
         BigDecimal zero = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         if (cost == null) {
@@ -146,6 +161,7 @@ public class BudgetService {
         return rounded;
     }
 
+    // 문자열의 공백과 길이를 정리
     private static String normalizeText(String value, int maxLength) {
         if (value == null) {
             return null;
@@ -157,10 +173,12 @@ public class BudgetService {
         return trimmed.length() > maxLength ? trimmed.substring(0, maxLength) : trimmed;
     }
 
+    // 값이 null인 경우 지정한 기본값을 반환
     private static String defaultIfNull(String value, String fallback) {
         return value == null ? fallback : value;
     }
 
+    // 예산 엔티티를 DTO로 변환
     private BudgetDto toDto(Budget budget) {
         List<ResourceDto> resources = budget.getResources().stream()
                 .map(resource -> new ResourceDto(
@@ -183,6 +201,7 @@ public class BudgetService {
         );
     }
 
+    // 저장된 예산이 없을 때 반환할 기본 예산 DTO를 생성
     private static BudgetDto emptyBudget() {
         return new BudgetDto(List.of(), Budget.DEFAULT_LIMIT, Map.of(), "");
     }

@@ -16,12 +16,14 @@ import jakarta.servlet.http.HttpServletResponse;
 
 @Component
 @RequiredArgsConstructor
+// 인증 정보가 없거나 유효하지 않은 요청의 응답을 처리하는 클래스
 public class CustomAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
     private final ObjectMapper objectMapper;
 
     // 인증이 되지 않음
     @Override
+    // 인증 실패에 대한 HTTP 401 응답을 JSON 형식으로 작성
     public void commence(
             HttpServletRequest request,
             HttpServletResponse response,

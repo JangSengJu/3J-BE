@@ -17,6 +17,7 @@ import java.util.Date;
 import java.util.UUID;
 
 @Component
+// JWT 생성, 검증 및 토큰 정보 추출 기능을 제공하는 클래스
 public class JwtProvider {
 
     private static final String ROLE_CLAIM = "role";
@@ -80,6 +81,7 @@ public class JwtProvider {
     // 토큰 검증
     public boolean validateToken(String token) {
         try {
+            // JWT를 검증한 뒤 페이로드의 Claims를 반환
             parseClaims(token);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
@@ -97,18 +99,23 @@ public class JwtProvider {
         }
     }
 
+    // JWT의 Subject에서 회원 식별자를 추출
     public Long getMemberId(String token) {
         return Long.valueOf(parseClaims(token).getSubject());
     }
 
+    // JWT의 고유 식별자(jti)를 추출
     public String getJti(String token) {
+        // JWT를 검증한 뒤 페이로드의 Claims를 반환
         return parseClaims(token).getId();
     }
 
+    // Refresh Token의 만료 기간을 반환
     public Duration getRefreshTokenExpiration() {
         return refreshTokenExpiration;
     }
 
+    // JWT를 검증한 뒤 페이로드의 Claims를 반환
     private Claims parseClaims(String token) {
         return Jwts.parser()
                 .verifyWith(key)

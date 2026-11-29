@@ -6,8 +6,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+// Swagger UI에 표시할 OpenAPI 문서 정보를 설정하는 클래스
 public class SwaggerConfig {
     @Bean
+    // Swagger 문서에 표시할 제목, 버전 및 설명을 설정
     public OpenAPI openAPI() {
         return new OpenAPI()
             .info(new Info()

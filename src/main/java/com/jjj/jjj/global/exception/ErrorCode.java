@@ -5,6 +5,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor
+// 애플리케이션에서 사용하는 오류 코드와 HTTP 상태 정보를 정의하는 열거형
 public enum ErrorCode {
     NOT_VALID_DTO_ERR(400, "NOT_VALID_DTO_ERR", "유효하지 않은 요청입니다."),
 
