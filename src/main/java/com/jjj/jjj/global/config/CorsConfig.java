@@ -11,9 +11,11 @@ import java.util.Arrays;
 import java.util.List;
 
 @Configuration
+// 프론트엔드 등 외부 출처의 API 접근을 허용하는 CORS 설정 클래스
 public class CorsConfig {
 
     @Bean
+    // 허용 출처와 HTTP 메서드 등을 지정한 CORS 설정을 생성
     public CorsConfigurationSource corsConfigurationSource(
             @Value("${cors.allowed-origins:http://localhost:5173}") String allowedOrigins
     ) {

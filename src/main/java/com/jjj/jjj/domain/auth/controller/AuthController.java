@@ -25,18 +25,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
+// 회원가입, 로그인, 토큰 갱신 및 사용자 정보 조회 요청을 처리하는 컨트롤러
 public class AuthController {
 
     private final AuthService authService;
     private final RefreshTokenCookieProvider refreshTokenCookieProvider;
 
     @PostMapping("/signup")
+    // 회원가입 요청을 검증하고 신규 회원을 등록
     public ResponseEntity<ApiResponse<SignUpResponse>> signUp(@Valid @RequestBody SignUpRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok(authService.signUp(request)));
     }
 
     @PostMapping("/signin")
+    // 로그인 정보를 확인하고 인증 결과와 Refresh Token을 생성
     public ResponseEntity<ApiResponse<SignInResponse>> signIn(@Valid @RequestBody SignInRequest request) {
         AuthService.SignInResult result = authService.signIn(request);
 
@@ -46,6 +49,7 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
+    // Refresh Token을 검증하고 토큰을 갱신
     public ResponseEntity<ApiResponse<AccessTokenResponse>> refresh(
             @CookieValue(value = RefreshTokenCookieProvider.REFRESH_TOKEN_COOKIE, required = false) String refreshToken
     ) {
@@ -57,6 +61,7 @@ public class AuthController {
     }
 
     @PostMapping("/signout")
+    // Refresh Token을 폐기해 로그아웃 처리
     public ResponseEntity<Void> signOut(
             @CookieValue(value = RefreshTokenCookieProvider.REFRESH_TOKEN_COOKIE, required = false) String refreshToken
     ) {

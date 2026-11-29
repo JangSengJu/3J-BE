@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/health")
+// 서버 상태 확인 요청을 처리하는 컨트롤러
 public class HealthController {
 
     private final boolean groqConfigured;
@@ -19,6 +20,7 @@ public class HealthController {
     }
 
     @GetMapping
+    // 서버의 상태 정보를 반환
     public ResponseEntity<ApiResponse<HealthResponse>> health() {
         return ResponseEntity.ok(ApiResponse.ok(new HealthResponse(true, groqConfigured)));
     }

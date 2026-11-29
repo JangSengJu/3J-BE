@@ -16,11 +16,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/budget")
 @RequiredArgsConstructor
+// 예산 조회 및 저장 요청을 처리하는 컨트롤러
 public class BudgetController {
 
     private final BudgetService budgetService;
 
     @GetMapping
+    // 회원 식별자로 예산 정보를 조회
     public ResponseEntity<ApiResponse<BudgetResponse>> getBudget(Authentication authentication) {
         Long memberId = Long.valueOf(authentication.getName());
 
@@ -28,6 +30,7 @@ public class BudgetController {
     }
 
     @PutMapping
+    // 요청 데이터를 정규화한 뒤 회원의 예산 정보를 저장
     public ResponseEntity<ApiResponse<BudgetResponse>> saveBudget(
             Authentication authentication,
             @RequestBody BudgetDto request

@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 @Embeddable
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
+// 예산에 등록된 개별 자원 정보를 저장하는 엔티티
 public class BudgetResource {
 
     @Column(name = "resource_key", length = 120)
@@ -49,6 +50,7 @@ public class BudgetResource {
         this.meta = meta;
     }
 
+    // 전달받은 자원 정보를 이용해 예산 자원 엔티티를 생성
     public static BudgetResource of(String id, String name, String type, String unit, BigDecimal cost,
                                     String usage, String need, String meta) {
         return new BudgetResource(id, name, type, unit, cost, usage, need, meta);

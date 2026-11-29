@@ -25,6 +25,7 @@ import java.util.Map;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "budgets")
+// 회원별 예산 및 관련 자원 정보를 저장하는 엔티티
 public class Budget extends BaseEntity {
 
     public static final int DEFAULT_LIMIT = 60;
@@ -59,10 +60,12 @@ public class Budget extends BaseEntity {
         this.purpose = purpose;
     }
 
+    // 회원 식별자를 기준으로 기본 예산 엔티티를 생성
     public static Budget create(Long memberId) {
         return new Budget(memberId, DEFAULT_LIMIT, "");
     }
 
+    // 예산 한도와 목적, 자원 및 메모 정보를 엔티티에 반영
     public void update(int limit, String purpose, List<BudgetResource> resources, Map<String, String> notes) {
         this.limit = limit;
         this.purpose = purpose;
